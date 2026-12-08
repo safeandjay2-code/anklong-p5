@@ -392,24 +392,30 @@ function showT(){const w=T.list[T.i];T.heard='';T.decided=false;
  $('xCnt').textContent='คำที่ '+(T.i+1)+' / '+T.list.length;$('xBar').style.width=(T.i/T.list.length*100)+'%';
  const ok=T.res.filter(r=>r.ok).length;$('xScore').textContent='ผ่าน '+ok+' / '+T.res.length;
  $('xMic').classList.toggle('hide',!SR);$('xMic').querySelector('span').textContent='กดแล้วอ่าน'}
-function micT(){if(!SR||T.decided)return;if(rec){try{rec.abort()}catch(e){}}
- const w=T.list[T.i];rec=new SR();rec.lang='th-TH';rec.interimResults=false;rec.maxAlternatives=5;let done=false;
- const fin=(alts,err)=>{if(done)return;done=true;$('xMic').classList.remove('rec');if(T.decided)return;
+let micRetry=0;
+function micT(){if(!SR||T.decided)return;micRetry=0;const old=rec;rec=null;
+ $('xMic').classList.add('rec');$('xHeard').textContent='กำลังเปิดไมค์...';
+ if(old){try{old.abort()}catch(e){}setTimeout(micStart,350)}else micStart()}
+function micStart(){if(T.decided||rec)return;
+ const w=T.list[T.i],r=new SR();rec=r;r.lang='th-TH';r.interimResults=false;r.maxAlternatives=5;let done=false;
+ const fin=(alts,err)=>{if(done||r!==rec)return;done=true;rec=null;$('xMic').classList.remove('rec');if(T.decided)return;
   if(!alts){$('xHeard').textContent=err;return}
   const t1=norm(w[1]),t2=norm(spoken(w));const hit=alts.some(a=>{const n=norm(a);return n==t1||n==t2||n.includes(t1)});
   T.heard=alts[0];$('xHeard').textContent='เครื่องได้ยิน: '+alts[0];
   if(hit)decide(true,'ไมค์ผ่านเอง');
   else{$('xVerd').textContent='เครื่องฟังไม่ตรง — ครูตัดสิน หรือให้อ่านใหม่';$('xVerd').className='tverd bad';$('xCard').className='tcard bad';$('xMic').querySelector('span').textContent='อ่านใหม่'}};
- rec.onresult=e=>{const a=[];for(const r of e.results)for(const x of r)a.push(x.transcript);fin(a)};
- rec.onerror=e=>fin(null,e.error=='no-speech'?'ไม่ได้ยินเสียง ลองอีกครั้ง':e.error=='not-allowed'?'ไมค์ถูกปิดกั้น — กดอนุญาตไมค์ที่แถบที่อยู่ของ Edge':'ไมค์มีปัญหา: '+e.error);
- rec.onend=()=>fin(null,'ไม่ได้ยินเสียง ลองอีกครั้ง');
- $('xMic').classList.add('rec');$('xHeard').textContent='กำลังฟัง...';try{rec.start()}catch(e){fin(null,'เปิดไมค์ไม่ได้')}}
+ r.onresult=e=>{const a=[];for(const x of e.results)for(const y of x)a.push(y.transcript);fin(a)};
+ r.onerror=e=>{if(r!==rec||done)return;
+  if((e.error=='aborted'||e.error=='network'||e.error=='audio-capture')&&micRetry<2){micRetry++;done=true;rec=null;setTimeout(micStart,400);return}
+  fin(null,e.error=='no-speech'?'ไม่ได้ยินเสียง ลองอีกครั้ง':e.error=='not-allowed'?'ไมค์ถูกปิดกั้น — กดอนุญาตไมค์ที่แถบที่อยู่ของ Edge':'ไมค์มีปัญหา: '+e.error+' — กดไมค์อีกครั้ง')};
+ r.onend=()=>fin(null,'ไม่ได้ยินเสียง ลองอีกครั้ง');
+ $('xMic').classList.add('rec');$('xHeard').textContent='กำลังฟัง...';try{r.start()}catch(e){rec=null;fin(null,'เปิดไมค์ไม่ได้')}}
 /* เสียงถูก/ผิด */ let AC=null;function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,t0,d,type,vol){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+0.02)}
 function sfxOk(){tone(1318.5,0,0.9,'sine',0.5);tone(2637,0,0.5,'sine',0.12)}
 function sfxNo(){tone(140,0,0.22,'square',0.25);tone(140,0.3,0.22,'square',0.25)}
 document.addEventListener('pointerdown',ac,{once:true});document.addEventListener('keydown',ac,{once:true});
-function decide(ok,how){if(T.decided)return;T.decided=true;(ok?sfxOk:sfxNo)();if(rec){try{rec.abort()}catch(e){}}
+function decide(ok,how){if(T.decided)return;T.decided=true;(ok?sfxOk:sfxNo)();if(rec){const r0=rec;rec=null;try{r0.abort()}catch(e){}}$('xMic').classList.remove('rec');
  const w=T.list[T.i];T.res.push({w,ok,how,heard:T.heard});
  $('xVerd').textContent=ok?'ผ่าน ✓':'ไม่ผ่าน';$('xVerd').className='tverd '+(ok?'ok':'no');$('xCard').className='tcard '+(ok?'ok':'no');
  setTimeout(()=>{if(T.i<T.list.length-1){T.i++;showT()}else endTest()},ok?900:1300)}
