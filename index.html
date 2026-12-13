@@ -50,6 +50,9 @@ main{max-width:1000px;margin:auto;padding:26px 16px 60px}
 .bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--board)}
 .go{background:var(--board);color:#fff;border-color:var(--board);min-height:62px;font-size:22px;font-weight:600;border-radius:18px}
 .soon{opacity:.6}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pick label{font:700 20px Sarabun}
+.pick input{width:120px;font:700 24px Sarabun;text-align:center;min-height:52px}
+.pick span{font:700 24px Sarabun;color:var(--acc)}.pick button{min-height:44px;font-size:16px}
 .tag{font:500 14px Sarabun;background:var(--chalk);color:#3b2c00;border-radius:99px;padding:2px 10px}
 .hist{margin-top:22px}.hist h3{font-size:20px;margin-bottom:8px}
 table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
@@ -59,6 +62,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="mcard main"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>ฝึกอ่าน-เขียน</h2>
 <p>ช่วงอ่าน: ขึ้นทีละคำ ทั้งห้องอ่านตาม ครูกด Space · ครบรอบแล้วขึ้นรายการทั้งหมดให้จดลงสมุด</p>
 <div class="where" id="hWhere"></div><div class="bar"><i id="hBar"></i></div>
+<div class="pick"><label for="hFrom">เริ่มที่คำที่</label><input id="hFrom" type="number" min="1" inputmode="numeric"><span id="hFromW"></span><button id="hFromRe" class="hide">ต่อจากที่ฝึกล่าสุด</button></div>
 <button class="go" id="hGo"></button><button id="hLast" class="hide">เปิดรายการคาบที่แล้ว (ให้คนที่จดไม่ทันจดต่อ)</button></div>
 <div class="mcard" style="border-color:var(--chalk)"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>สอบอ่านรายคน</h2>
 <p>ครูนั่งกำกับ นักเรียนอ่านใส่ไมค์ทีละคำ ผลส่งเข้า Google Sheet</p>
@@ -159,20 +163,18 @@ kbd{background:rgba(255,255,255,.18);border-radius:6px;padding:1px 8px;font:600 
 .lh .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .lh button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-height:44px;font-size:16px}
 .lh button.y{background:var(--chalk);color:#3b2c00;border-color:var(--chalk);font-weight:700}
-.sheet{background:var(--card);border-radius:clamp(16px,2vw,28px);padding:clamp(10px,2vw,26px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,28px);align-content:start}
-.sheet.one{grid-template-columns:1fr}
-.col{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.col li{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:clamp(8px,1vw,16px);row-gap:0;padding:clamp(4px,.8vh,10px) clamp(8px,1vw,14px);border-radius:12px;font:700 clamp(22px,2.5vw,42px)/1.35 Sarabun;cursor:pointer}
-.col li:nth-child(even){background:light-dark(#f1eedf,#22302b)}
-.col li.hi{background:var(--chalk);color:#2a1f00;box-shadow:0 0 0 3px #e0a800 inset}
-.col li{position:relative;padding-left:2.4em!important}.ln{position:absolute;left:.2em;width:1.6em;text-align:right;color:var(--mut);font-size:.72em;top:clamp(6px,1.1vh,13px)}
-.col li.hi .ln{color:#5a4300}
-.lw{white-space:nowrap}
-.lr{color:var(--acc);white-space:nowrap}.lr.long{white-space:normal}
-.col li .lr{margin-left:auto}.col li .lw+.lr{margin-left:0}.lr small{font-weight:600;font-size:.6em;color:var(--mut)}
-.col li.hi .lr,.col li.hi .lr small{color:#7a2a00}
+.sheet{background:var(--card);border-radius:clamp(16px,2vw,28px);padding:0 clamp(8px,1.4vw,20px) clamp(8px,1.4vw,20px);overflow:auto;scrollbar-width:auto;scrollbar-color:#9fb3aa transparent}
+.sheet::-webkit-scrollbar{width:20px}.sheet::-webkit-scrollbar-thumb{background:#9fb3aa;border-radius:10px;border:4px solid var(--card)}
+.wt{width:100%;border-collapse:separate;border-spacing:0;font:700 clamp(28px,3.4vw,56px)/1.3 Sarabun}
+.wt th{position:sticky;top:0;z-index:1;background:var(--board2);color:#fff;font:700 clamp(18px,2vw,32px)/1.3 Sarabun;padding:clamp(6px,1.2vh,14px) clamp(10px,1.4vw,22px);text-align:left;border-bottom:0}
+.wt th:first-child{border-radius:0 0 0 14px;text-align:center}.wt th:last-child{border-radius:0 0 14px 0}
+.wt td{padding:clamp(6px,1.1vh,14px) clamp(10px,1.4vw,22px);border-bottom:2px solid var(--line);vertical-align:middle;cursor:pointer;word-break:keep-all}
+.wt td.n{width:1%;white-space:nowrap;text-align:center;color:var(--mut);font-size:.75em}
+.wt td.w{white-space:nowrap}.wt td.r{color:var(--acc)}
+.wt tbody tr:nth-child(even) td{background:light-dark(#f1eedf,#22302b)}
+.wt tbody tr.hi td{background:var(--chalk);color:#2a1f00}.wt tbody tr.hi td.r{color:#7a2a00}.wt tbody tr.hi td.n{color:#5a4300}
 .lf{color:#fff;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:clamp(14px,1.4vw,18px)}
-@media(max-width:800px){.sheet{grid-template-columns:1fr}}
+@media(max-width:800px){.wt td.w{white-space:normal}}
 </style>
 <section id="vList" class="hide" aria-live="polite">
 <div class="lh"><h2 id="lTitle"></h2><div class="sp"><button class="y" id="lRead"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>อ่านทวน</button><button id="lBack">← กลับไปดูคำ</button><button id="lFix">แก้คำอ่าน/เสียง</button><button id="lFull">เต็มจอ</button><button id="lEnd">จบคาบ</button></div></div>
@@ -257,8 +259,8 @@ const views=['vHome','vSet','vTSet'];
 function go(v){views.forEach(x=>$(x).classList.toggle('hide',x!=v));$('tHome').classList.toggle('hide',v=='vHome')}
 function home(){const p=DB.pos;
  $('hWhere').textContent=p>=N?'ฝึกครบทั้ง '+N+' คำแล้ว':'ฝึกไปแล้ว '+p+' จาก '+N+' คำ';
- $('hBar').style.width=(p/N*100)+'%';$('hGo').textContent=p>=N?'ทบทวนตั้งแต่คำแรก':'เริ่มคาบ: ต่อจากคำที่ '+(p+1)+' '+W[p][1];
- $('hLast').classList.toggle('hide',!DB.log.length);$('hGo').textContent+=' ('+B()+' คำ)';
+ $('hBar').style.width=(p/N*100)+'%';$('hFrom').max=N;$('hFrom').value=p>=N?1:p+1;pickUpd();
+ $('hLast').classList.toggle('hide',!DB.log.length);
  $('hLog').innerHTML=DB.log.length?DB.log.slice().reverse().map(l=>'<tr><td>'+esc(l.d)+'</td><td class="n">'+l.a+'–'+l.b+'</td><td class="n">'+(l.b-l.a+1)+'</td><td>'+esc(W[l.a-1][1])+' – '+esc(W[l.b-1][1])+'</td></tr>').join(''):'<tr><td colspan="4" class="note">ยังไม่มีบันทึก</td></tr>';
  go('vHome')}
 $('tHome').onclick=home;
@@ -268,7 +270,17 @@ let idx=0,start=0,end=0,lock=0,sess=null,phase='',hi=-1,LA=0,LB=0,review=false;
 const B=()=>+DB.set.batch||15;
 function showPlay(v){['vPlay','vList','vEnd'].forEach(x=>$(x).classList.toggle('hide',x!=v));const app=!v;$('mainArea').classList.toggle('hide',!app);$('topbar').classList.toggle('hide',!app)}
 function play(from){start=from;end=Math.min(N,from+B());idx=from;sess=null;review=false;phase='read';showPlay('vPlay');show()}
-$('hGo').onclick=()=>play(DB.pos>=N?0:DB.pos);
+const nat=()=>DB.pos>=N?1:DB.pos+1;
+const pickVal=()=>{const v=parseInt($('hFrom').value);return v>=1&&v<=N?v:0};
+function pickUpd(){const v=pickVal(),n=nat();
+ $('hFromW').textContent=v?W[v-1][1]:'ใส่เลข 1–'+N;
+ $('hFromRe').classList.toggle('hide',!v||v==n);
+ $('hGo').disabled=!v;
+ $('hGo').textContent=!v?'ใส่ลำดับคำที่จะเริ่ม':(v==n?(DB.pos>=N?'ทบทวนตั้งแต่คำแรก':'เริ่มคาบ: ต่อจากคำที่ '+v+' '+W[v-1][1]):'เริ่มคาบ: ที่คำที่ '+v+' '+W[v-1][1])+' ('+B()+' คำ)'}
+$('hFrom').oninput=pickUpd;
+$('hFrom').onkeydown=e=>{if(e.key=='Enter')$('hGo').click()};
+$('hFromRe').onclick=()=>{$('hFrom').value=nat();pickUpd()};
+$('hGo').onclick=()=>{const v=pickVal();if(!v)return;if(v-1!==DB.pos&&!(DB.pos>=N&&v==1)){DB.pos=v-1;save()}play(v-1)};
 function show(){const w=W[idx],img=IMG[w[0]];
  $('pNo').textContent='ข้อ '+(idx+1);$('pCnt').textContent='ช่วงอ่าน · คำที่ '+(idx-start+1)+' จาก '+(end-start);
  $('pSlate').classList.toggle('noimg',!img);
@@ -292,20 +304,20 @@ $('pEnd').onclick=endClass;
 
 /* หน้าจด */
 function openList(a,b,isReview){LA=a;LB=b;review=isReview;phase='list';hi=-1;if('speechSynthesis' in window)speechSynthesis.cancel();
- const items=W.slice(a,b),half=Math.ceil(items.length/2);
- const row=(w,k)=>'<li data-k="'+k+'"><span class="ln">'+(a+k+1)+'</span><span class="lw">'+esc(w[1])+'</span><span class="lr'+(rdOf(w).length>34?' long':'')+'"><small>อ่านว่า</small> '+esc(rdOf(w))+'</span></li>';
- $('lCols').innerHTML='<ol class="col">'+items.slice(0,half).map((w,k)=>row(w,k)).join('')+'</ol><ol class="col">'+items.slice(half).map((w,k)=>row(w,k+half)).join('')+'</ol>';
- $('lCols').classList.toggle('one',items.length<=4);
+ const items=W.slice(a,b);
+ const row=(w,k)=>'<tr data-k="'+k+'"><td class="n">'+(a+k+1)+'</td><td class="w">'+esc(w[1])+'</td><td class="r">'+esc(rdOf(w))+'</td></tr>';
+ $('lCols').innerHTML='<table class="wt"><thead><tr><th>ลำดับที่</th><th>คำศัพท์</th><th>อ่านว่า</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table>';
+ $('lCols').scrollTop=0;
  $('lTitle').textContent=isReview?'รายการคาบที่แล้ว · ข้อ '+(a+1)+'–'+b:'จดลงสมุด · ข้อ '+(a+1)+'–'+b;
  $('lBack').classList.toggle('hide',isReview);$('lEnd').textContent=isReview?'ปิดรายการ':'จบคาบ';
  $('lHint').textContent='เขียนคำ แล้วตามด้วย "อ่านว่า" ให้ครบทุกข้อ';
  showPlay('vList')}
 function mark(k){const n=LB-LA;if(k<0||k>=n)return;hi=k;
- document.querySelectorAll('#lCols li').forEach(li=>li.classList.toggle('hi',+li.dataset.k==hi));
- const el=document.querySelector('#lCols li.hi');if(el)el.scrollIntoView({block:'nearest'});
+ document.querySelectorAll('#lCols tr[data-k]').forEach(li=>li.classList.toggle('hi',+li.dataset.k==hi));
+ const el=document.querySelector('#lCols tr.hi');if(el)el.scrollIntoView({block:'nearest'});
  $('lHint').textContent='อ่านทวน ข้อ '+(LA+hi+1)+' · '+(hi+1)+' จาก '+n;say(spoken(W[LA+hi]),1)}
 $('lRead').onclick=()=>mark(hi<0||hi>=LB-LA-1?0:hi+1);
-$('lCols').onclick=e=>{const li=e.target.closest('li');if(li)mark(+li.dataset.k)};
+$('lCols').onclick=e=>{const li=e.target.closest('tr[data-k]');if(li)mark(+li.dataset.k)};
 $('lBack').onclick=()=>{phase='read';idx=LB-1;showPlay('vPlay');show()};
 $('lEnd').onclick=()=>{if(review){showPlay('');home()}else endClass()};
 $('hLast').onclick=()=>{const l=DB.log[DB.log.length-1];if(l)openList(l.a-1,l.b,true)};
@@ -343,7 +355,7 @@ $('pFix').onclick=()=>openFix(W[idx]);
 $('lFix').onclick=()=>openFix(hi>=0?W[LA+hi]:null)||(hi<0&&($('lHint').textContent='กดเลือกบรรทัดก่อน แล้วกดแก้เสียง'));
 $('fxTry').onclick=()=>say($('fxIn').value.trim()||fixW[1],1);
 $('fxSave').onclick=()=>{const v=$('fxIn').value.trim(),r=$('fxRd').value.trim();if(v&&v!==(SAY[fixW[0]]||''))DB.say[fixW[0]]=v;if(r&&r!==fixW[2])DB.rd[fixW[0]]=r;else delete DB.rd[fixW[0]];save();closeFix();refresh()};
-function refresh(){if(phase=='read'&&!$('vPlay').classList.contains('hide'))show();else if(phase=='list'){const h=hi;openList(LA,LB,review);if(h>=0){hi=h;document.querySelectorAll('#lCols li').forEach(li=>li.classList.toggle('hi',+li.dataset.k==hi))}}}
+function refresh(){if(phase=='read'&&!$('vPlay').classList.contains('hide'))show();else if(phase=='list'){const h=hi;openList(LA,LB,review);if(h>=0){hi=h;document.querySelectorAll('#lCols tr[data-k]').forEach(li=>li.classList.toggle('hi',+li.dataset.k==hi))}}}
 $('fxReset').onclick=()=>{delete DB.say[fixW[0]];delete DB.rd[fixW[0]];save();closeFix();refresh()};
 $('fxCancel').onclick=closeFix;
 $('fxRd').onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')closeFix()};
