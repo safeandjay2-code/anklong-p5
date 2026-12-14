@@ -250,7 +250,7 @@ function loadVoices(){if(!('speechSynthesis' in window))return;voices=speechSynt
  $('sVoice').innerHTML=voices.length?voices.map(v=>'<option'+(v.name==DB.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join(''):'<option value="">ไม่พบเสียงภาษาไทย</option>';
  $('vNote').textContent=voices.some(v=>/Natural/i.test(v.name))?'พบเสียง Natural ของ Edge แล้ว':'ยังไม่พบเสียง Natural — เปิดไฟล์นี้ด้วย Microsoft Edge และต่ออินเทอร์เน็ต'}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
-let sayTok=0,sayTimer=null;const SAY_GAP=2000;
+let sayTok=0,sayTimer=null;const SAY_GAP=1000;
 function stopSay(){sayTok++;clearTimeout(sayTimer);if('speechSynthesis' in window)speechSynthesis.cancel()}
 function say(t,times){if(!('speechSynthesis' in window))return;stopSay();const tok=sayTok,n=times||1;let k=0;
  const v=voices.find(v=>v.name==DB.set.voice)||voices[0];
