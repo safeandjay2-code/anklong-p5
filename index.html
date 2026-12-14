@@ -250,9 +250,13 @@ function loadVoices(){if(!('speechSynthesis' in window))return;voices=speechSynt
  $('sVoice').innerHTML=voices.length?voices.map(v=>'<option'+(v.name==DB.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join(''):'<option value="">ไม่พบเสียงภาษาไทย</option>';
  $('vNote').textContent=voices.some(v=>/Natural/i.test(v.name))?'พบเสียง Natural ของ Edge แล้ว':'ยังไม่พบเสียง Natural — เปิดไฟล์นี้ด้วย Microsoft Edge และต่ออินเทอร์เน็ต'}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
-function say(t,times){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+let sayTok=0,sayTimer=null;const SAY_GAP=2000;
+function stopSay(){sayTok++;clearTimeout(sayTimer);if('speechSynthesis' in window)speechSynthesis.cancel()}
+function say(t,times){if(!('speechSynthesis' in window))return;stopSay();const tok=sayTok,n=times||1;let k=0;
  const v=voices.find(v=>v.name==DB.set.voice)||voices[0];
- for(let k=0;k<(times||1);k++){const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='th-TH';u.rate=+DB.set.rate||0.85;speechSynthesis.speak(u)}}
+ const one=()=>{if(tok!==sayTok)return;const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='th-TH';u.rate=+DB.set.rate||0.85;
+  u.onend=()=>{k++;if(k<n&&tok===sayTok)sayTimer=setTimeout(one,SAY_GAP)};speechSynthesis.speak(u)};
+ one()}
 
 /* หน้าแรก */
 const views=['vHome','vSet','vTSet'];
@@ -303,7 +307,7 @@ $('pFull').onclick=full;$('lFull').onclick=full;
 $('pEnd').onclick=endClass;
 
 /* หน้าจด */
-function openList(a,b,isReview){LA=a;LB=b;review=isReview;phase='list';hi=-1;if('speechSynthesis' in window)speechSynthesis.cancel();
+function openList(a,b,isReview){LA=a;LB=b;review=isReview;phase='list';hi=-1;stopSay();
  const items=W.slice(a,b);
  const row=(w,k)=>'<tr data-k="'+k+'"><td class="n">'+(a+k+1)+'</td><td class="w">'+esc(w[1])+'</td><td class="r">'+esc(rdOf(w))+'</td></tr>';
  $('lCols').innerHTML='<table class="wt"><thead><tr><th>ลำดับที่</th><th>คำศัพท์</th><th>อ่านว่า</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table>';
@@ -334,7 +338,7 @@ document.addEventListener('keydown',e=>{
   else if((e.key=='r'||e.key=='R'||e.key=='ร')&&hi>=0){say(spoken(W[LA+hi]),1)}
   else if(e.key=='f'||e.key=='F'||e.key=='ด'){full()}}});
 
-function endClass(){if('speechSynthesis' in window)speechSynthesis.cancel();
+function endClass(){stopSay();
  const a=start+1,b=Math.min(DB.pos,N);
  logIt();phase='';
  if(b>=a){enqueue('log',[[today(),a,b,b-a+1,W[a-1][1],W[b-1][1]]]);flush()}
