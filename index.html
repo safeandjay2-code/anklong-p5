@@ -64,10 +64,11 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="where" id="hWhere"></div><div class="bar"><i id="hBar"></i></div>
 <div class="pick"><label for="hFrom">เริ่มที่คำที่</label><input id="hFrom" type="number" min="1" inputmode="numeric"><span id="hFromW"></span><button id="hFromRe" class="hide">ต่อจากที่ฝึกล่าสุด</button></div>
 <button class="go" id="hGo"></button><button id="hLast" class="hide">เปิดรายการคาบที่แล้ว (ให้คนที่จดไม่ทันจดต่อ)</button></div>
-<div class="mcard" style="border-color:var(--chalk)"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>สอบอ่านรายคน</h2>
-<p>ครูนั่งกำกับ นักเรียนอ่านใส่ไมค์ทีละคำ ผลส่งเข้า Google Sheet</p>
-<div class="where" id="hQueue"></div>
-<button class="go" id="hTest" style="background:var(--chalk);color:#3b2c00;border-color:var(--chalk)">เริ่มสอบอ่าน</button></div>
+<div class="mcard" style="border-color:var(--chalk)"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>สอบอ่าน-เขียน</h2>
+<p>ครูกำหนดช่วงคำ ระบบแบ่งเป็นสอบเขียน 20 คำ (ทั้งห้อง ระบบอ่านให้เขียนตาม) และสอบอ่าน 20 คำ (รายคน อ่านใส่ไมค์ ผลส่งเข้า Google Sheet) ไม่ซ้ำกัน</p>
+<div class="where" id="hExWhere"></div>
+<div class="where" id="hQueue" style="font-weight:500;font-size:16px;color:var(--mut)"></div>
+<button class="go" id="hTest" style="background:var(--chalk);color:#3b2c00;border-color:var(--chalk)">เริ่มสอบ</button></div>
 </div>
 </div>
 <div class="hist"><h3>บันทึกการสอน</h3><div style="overflow-x:auto"><table><thead><tr><th>วันที่</th><th>คำที่</th><th>จำนวน</th><th>คำแรก – คำสุดท้าย</th></tr></thead><tbody id="hLog"></tbody></table></div></div>
@@ -85,13 +86,28 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 .kid small{font-weight:400;color:var(--mut);font-size:14px}
 .kid.done{border-color:var(--board);background:light-dark(#e3f1ea,#1d2f28)}
 </style>
+<style>
+.exw{font:700 20px Sarabun;color:var(--board)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.split ol{margin:6px 0 0;padding-left:0;list-style:none;columns:2;font-size:16px}.split li{break-inside:avoid}
+.split h4{margin:0;font-size:17px}
+.wsec{display:flex;align-items:center;gap:8px}.wsec input{width:90px;text-align:center;font:700 22px Sarabun}.wsec button{min-width:48px;font:700 22px Sarabun}
+</style>
 <section id="vTSet" class="hide">
-<h2 style="font-size:28px;margin-bottom:6px">สอบอ่านรายคน</h2>
-<div class="setp"><h3>คำที่จะสอบ</h3>
-<div class="row"><label for="tA">จากข้อ</label><input id="tA" type="number" min="1" style="width:110px"><label for="tB" style="min-width:auto">ถึงข้อ</label><input id="tB" type="number" min="1" style="width:110px"><span class="note" id="tRangeNote"></span></div>
-<div class="row"><button id="tLastRange">ใช้คำของคาบล่าสุด</button><button id="tAllRange">ทุกคำที่สอนแล้ว</button></div></div>
-<div class="setp"><h3>เลือกนักเรียน</h3><p class="note" id="tStuNote"></p><div class="kids" id="tKids"></div>
+<h2 style="font-size:28px;margin-bottom:6px">สอบอ่าน-เขียน</h2>
+<div class="setp"><h3>ช่วงคำที่สอบ</h3>
+<div class="row"><label for="tA">ตั้งแต่คำที่</label><input id="tA" type="number" min="1" style="width:110px"><label for="tB" style="min-width:auto">ถึงคำที่</label><input id="tB" type="number" min="1" style="width:110px"><span class="note" id="tRangeNote"></span></div>
+<div class="row"><button id="tExNext">ต่อจากที่สอบล่าสุด</button><button id="tLastRange">ใช้คำของคาบล่าสุด</button><button id="tAllRange">ทุกคำที่สอนแล้ว</button></div>
+<div class="exw" id="tExWhere"></div>
+<div class="row"><span id="tSplitNote"></span><button id="tShow">ดูรายการคำ (ครูดูคนเดียว)</button></div>
+<div class="split hide" id="tLists"><div><h4 id="tWrH"></h4><ol id="tWrL"></ol></div><div><h4 id="tRdH"></h4><ol id="tRdL"></ol></div></div></div>
+<div class="setp"><h3>1. สอบเขียน (ทั้งห้องพร้อมกัน)</h3>
+<p class="note">ระบบอ่าน "คำที่หนึ่ง ..." แล้วเว้น 2 วินาที อ่านซ้ำอีกครั้ง จากนั้นให้เวลาเขียนตามที่ตั้งไว้ แล้วไปคำต่อไปเองจนครบ จอไม่แสดงตัวคำ ครูคุมสอบเก็บกระดาษเอง</p>
+<div class="row"><label for="tWs">เวลาให้เขียนแต่ละคำ</label><span class="wsec"><button id="tWm" aria-label="ลดเวลา">−</button><input id="tWs" type="number" min="3" max="60"><button id="tWp" aria-label="เพิ่มเวลา">+</button> วินาที</span></div>
+<div class="row"><button class="go" id="tWGo" style="min-height:56px;font-size:20px"></button><span class="note" id="tWDone"></span></div></div>
+<div class="setp"><h3>2. สอบอ่านรายคน</h3><p class="note" id="tRdNote"></p><p class="note" id="tStuNote"></p><div class="kids" id="tKids"></div>
 <div class="row"><button id="tReload">ดึงรายชื่อจากชีตใหม่</button></div></div>
+<div class="setp"><h3>บันทึกการสอบ</h3><div style="overflow-x:auto"><table><thead><tr><th>วันที่</th><th>ช่วงคำ</th><th>สอบเขียน</th><th>สอบอ่าน</th></tr></thead><tbody id="tExLog"></tbody></table></div></div>
 </section>
 <section id="vSet" class="hide">
 <h2 style="font-size:28px;margin-bottom:14px">ตั้งค่าครู</h2>
@@ -110,7 +126,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="row"><label>ข้อมูลรอส่ง</label><span id="sQueue" class="note"></span><button id="sFlush">ส่งตอนนี้</button></div></div>
 <div class="setp"><h3>ตำแหน่งของห้อง</h3>
 <p class="note">ใช้เมื่อต้องการแก้ตำแหน่งเอง เช่น ย้ายไปเปิดเครื่องอื่น ระบบปกติจะจำเองอัตโนมัติ</p>
-<div class="row"><label for="sPos">ฝึกไปแล้วถึงคำที่</label><input id="sPos" type="number" min="0" max="1047" style="width:120px"><button id="sPosGo">ตั้งค่า</button><span id="sPosMsg" class="note"></span></div></div>
+<div class="row"><label for="sPos">ฝึกไปแล้วถึงคำที่</label><input id="sPos" type="number" min="0" max="1047" style="width:120px"><button id="sPosGo">ตั้งค่า</button><span id="sPosMsg" class="note"></span></div>
+<div class="row"><label for="sExPos">สอบไปแล้วถึงคำที่</label><input id="sExPos" type="number" min="0" max="1047" style="width:120px"><button id="sExGo">ตั้งค่า</button><span id="sExMsg" class="note"></span></div></div>
 <div class="setp"><h3>คำที่ครูแก้</h3><p class="note">คำอ่านและเสียงที่ครูกด "แก้คำอ่าน/เสียง" เก็บอยู่ในเครื่องนี้ กดคัดลอกแล้วส่งให้ Claude ฝังลงไฟล์ ทุกเครื่องจะได้เสียงที่แก้ด้วย</p><div class="row"><button id="sFixCopy">คัดลอกรายการที่แก้</button><span id="sFixMsg" class="note"></span></div></div>
 <div class="setp"><h3>ค้นหาคำ</h3><div class="row"><input id="sFind" placeholder="พิมพ์คำ เช่น กฎหมาย"><span id="sRes" class="note"></span></div></div>
 </section>
@@ -177,7 +194,7 @@ kbd{background:rgba(255,255,255,.18);border-radius:6px;padding:1px 8px;font:600 
 @media(max-width:800px){.wt td.w{white-space:normal}}
 </style>
 <section id="vList" class="hide" aria-live="polite">
-<div class="lh"><h2 id="lTitle"></h2><div class="sp"><button class="y" id="lRead"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>อ่านทวน</button><button id="lBack">← กลับไปดูคำ</button><button id="lFix">แก้คำอ่าน/เสียง</button><button id="lFull">เต็มจอ</button><button id="lEnd">จบคาบ</button></div></div>
+<div class="lh"><h2 id="lTitle"></h2><div class="sp"><button class="y" id="lRead"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>อ่านทวน</button><button id="lAgain">↺ ฝึกอ่านอีกรอบ</button><button id="lBack">← กลับไปดูคำ</button><button id="lFix">แก้คำอ่าน/เสียง</button><button id="lFull">เต็มจอ</button><button id="lEnd">จบคาบ</button></div></div>
 <div class="sheet" id="lCols"></div>
 <div class="lf"><span id="lHint"></span><span style="margin-left:auto"><kbd>Space</kbd>/<kbd>↓</kbd> อ่านทวนบรรทัดถัดไป · <kbd>↑</kbd> ย้อน · <kbd>R</kbd> ฟังซ้ำ</span></div>
 </section>
@@ -214,14 +231,32 @@ kbd{background:rgba(255,255,255,.18);border-radius:6px;padding:1px 8px;font:600 
 @keyframes pulse{50%{opacity:.65}}
 .bacc{background:#1f9d55;color:#fff;border-color:#1f9d55}.brej{background:#fff;color:#d64545;border-color:#d64545}
 .tf{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:clamp(14px,1.4vw,18px)}
+.tpic:empty{display:none}.tpic img{display:block;max-height:30vh;max-width:min(100%,520px);object-fit:contain;border-radius:18px;animation:pop .35s ease-out}
 .tf .bar{flex:1;min-width:140px;background:rgba(255,255,255,.2)}.tf .bar i{background:var(--chalk)}
 </style>
 <section id="vTest" class="hide" aria-live="polite">
 <div class="th"><span class="nm" id="xName"></span><span class="ct" id="xCnt"></span><div class="sp"><button id="xFull">เต็มจอ</button><button id="xStop">หยุดสอบ</button></div></div>
-<div class="tcard" id="xCard"><div class="tword" id="xWord"></div><div class="theard" id="xHeard"></div><div class="tverd" id="xVerd"></div></div>
+<div class="tcard" id="xCard"><div class="tpic" id="xPic"></div><div class="tword" id="xWord"></div><div class="theard" id="xHeard"></div><div class="tverd" id="xVerd"></div></div>
 <div class="tacts"><button class="bmic" id="xMic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span>กดแล้วอ่าน</span></button><button class="bacc" id="xAcc">✓ ยอมรับว่าถูก</button><button class="brej" id="xRej">✗ ไม่ผ่าน</button></div>
 <div class="tf"><span><kbd>Space</kbd> ไมค์</span><span><kbd>1</kbd> ยอมรับว่าถูก</span><span><kbd>2</kbd> ไม่ผ่าน</span><div class="bar"><i id="xBar"></i></div><span id="xScore"></span></div>
 </section>
+<style>
+#vWrite{position:fixed;inset:0;background:linear-gradient(#174f3d,#1e6b52);display:grid;grid-template-rows:auto 1fr auto;padding:clamp(10px,2vh,22px) clamp(12px,2.5vw,34px);gap:clamp(8px,1.6vh,16px);z-index:7;color:#fff}
+.wcard{background:var(--card);color:var(--ink);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);padding:20px;text-align:center}
+.wno{font:700 clamp(70px,13vw,210px)/1.1 Sarabun;color:var(--board)}
+.wst{font:700 clamp(26px,3.4vw,52px)/1.3 Sarabun;color:var(--acc);min-height:1.3em}
+.wbar{width:min(80%,900px);height:clamp(14px,2vh,22px);background:var(--line);border-radius:99px;overflow:hidden}.wbar i{display:block;height:100%;width:0;background:var(--chalk);transition:width 1s linear}
+.wcard .go{min-height:72px;font-size:28px;padding:0 40px}
+.wwait{display:flex;align-items:center;gap:6px}.wwait b{min-width:3.2em;text-align:center}
+</style>
+<section id="vWrite" class="hide" aria-live="polite">
+<div class="th"><span class="nm">สอบเขียน</span><span class="ct" id="wCnt"></span><div class="sp"><span class="wwait">เวลาเขียน<button id="wM" aria-label="ลดเวลา">−</button><b id="wSec"></b><button id="wP" aria-label="เพิ่มเวลา">+</button></span><button id="wFull">เต็มจอ</button><button id="wStop">หยุดสอบ</button></div></div>
+<div class="wcard"><div class="wno" id="wNo"></div><div class="wst" id="wSt"></div><div class="wbar"><i id="wBar"></i></div><div class="tacts"><button class="go" id="wGo"></button><button id="wRep">↻ อ่านซ้ำ</button><button id="wNext">คำต่อไป →</button></div></div>
+<div class="tf"><span><kbd>Space</kbd> เริ่ม / หยุดชั่วคราว / ต่อ</span><span><kbd>R</kbd> อ่านซ้ำ</span><span><kbd>→</kbd> คำต่อไป</span><div class="bar"><i id="wProg"></i></div><span id="wPos"></span></div>
+</section>
+<section id="vWEnd" class="hide" style="position:fixed;inset:0;background:var(--board);display:grid;place-items:center;padding:20px;z-index:8"><div class="endc">
+<h2 id="zTitle"></h2><div class="big" id="zBig"></div><p id="zTxt"></p>
+<div class="acts"><button class="go" id="zRead" style="font-size:18px;min-height:52px">ไปสอบอ่านรายคน</button><button id="zHome">กลับหน้าแรก</button></div></div></section>
 <section id="vTEnd" class="hide" style="position:fixed;inset:0;background:var(--board);display:grid;place-items:center;padding:20px;z-index:8"><div class="endc">
 <h2 id="yTitle"></h2><div class="big" id="yBig"></div><p id="yTxt"></p><ul id="yList"></ul><p class="note" id="ySync"></p>
 <div class="acts"><button class="go" id="yNext" style="font-size:18px;min-height:52px">สอบคนต่อไป</button><button id="yHome">กลับหน้าแรก</button></div></div></section>
@@ -264,16 +299,16 @@ function go(v){views.forEach(x=>$(x).classList.toggle('hide',x!=v));$('tHome').c
 function home(){const p=DB.pos;
  $('hWhere').textContent=p>=N?'ฝึกครบทั้ง '+N+' คำแล้ว':'ฝึกไปแล้ว '+p+' จาก '+N+' คำ';
  $('hBar').style.width=(p/N*100)+'%';$('hFrom').max=N;$('hFrom').value=p>=N?1:p+1;pickUpd();
- $('hLast').classList.toggle('hide',!DB.log.length);
+ $('hLast').classList.toggle('hide',!DB.log.length);exWhere();
  $('hLog').innerHTML=DB.log.length?DB.log.slice().reverse().map(l=>'<tr><td>'+esc(l.d)+'</td><td class="n">'+l.a+'–'+l.b+'</td><td class="n">'+(l.b-l.a+1)+'</td><td>'+esc(W[l.a-1][1])+' – '+esc(W[l.b-1][1])+'</td></tr>').join(''):'<tr><td colspan="4" class="note">ยังไม่มีบันทึก</td></tr>';
  go('vHome')}
 $('tHome').onclick=home;
 
 /* ฝึกอ่าน-เขียน: ช่วงอ่าน (ทีละคำ) → ช่วงจด (รายการ) → อ่านทวน */
-let idx=0,start=0,end=0,lock=0,sess=null,phase='',hi=-1,LA=0,LB=0,review=false;
+let idx=0,start=0,end=0,lock=0,sess=null,phase='',hi=-1,LA=0,LB=0,review=false,rnd=1;
 const B=()=>+DB.set.batch||15;
 function showPlay(v){['vPlay','vList','vEnd'].forEach(x=>$(x).classList.toggle('hide',x!=v));const app=!v;$('mainArea').classList.toggle('hide',!app);$('topbar').classList.toggle('hide',!app)}
-function play(from){start=from;end=Math.min(N,from+B());idx=from;sess=null;review=false;phase='read';showPlay('vPlay');show()}
+function play(from){start=from;end=Math.min(N,from+B());idx=from;sess=null;review=false;rnd=1;phase='read';showPlay('vPlay');show()}
 const nat=()=>DB.pos>=N?1:DB.pos+1;
 const pickVal=()=>{const v=parseInt($('hFrom').value);return v>=1&&v<=N?v:0};
 function pickUpd(){const v=pickVal(),n=nat();
@@ -286,7 +321,7 @@ $('hFrom').onkeydown=e=>{if(e.key=='Enter')$('hGo').click()};
 $('hFromRe').onclick=()=>{$('hFrom').value=nat();pickUpd()};
 $('hGo').onclick=()=>{const v=pickVal();if(!v)return;if(v-1!==DB.pos&&!(DB.pos>=N&&v==1)){DB.pos=v-1;save()}play(v-1)};
 function show(){const w=W[idx],img=IMG[w[0]];
- $('pNo').textContent='ข้อ '+(idx+1);$('pCnt').textContent='ช่วงอ่าน · คำที่ '+(idx-start+1)+' จาก '+(end-start);
+ $('pNo').textContent='ข้อ '+(idx+1);$('pCnt').textContent='ช่วงอ่าน'+(rnd>1?' รอบที่ '+rnd:'')+' · คำที่ '+(idx-start+1)+' จาก '+(end-start);
  $('pSlate').classList.toggle('noimg',!img);
  $('pPic').innerHTML=img?'<img alt="">':'';if(img){$('pPic').firstChild.src=img;$('pPic').firstChild.alt=w[1]}
  const L=w[1].length;$('pWord').className='word'+(L>22?' s':L>11?' m':'');$('pWord').textContent=w[1];
@@ -313,7 +348,7 @@ function openList(a,b,isReview){LA=a;LB=b;review=isReview;phase='list';hi=-1;sto
  $('lCols').innerHTML='<table class="wt"><thead><tr><th>ลำดับที่</th><th>คำศัพท์</th><th>อ่านว่า</th></tr></thead><tbody>'+items.map(row).join('')+'</tbody></table>';
  $('lCols').scrollTop=0;
  $('lTitle').textContent=isReview?'รายการคาบที่แล้ว · ข้อ '+(a+1)+'–'+b:'จดลงสมุด · ข้อ '+(a+1)+'–'+b;
- $('lBack').classList.toggle('hide',isReview);$('lEnd').textContent=isReview?'ปิดรายการ':'จบคาบ';
+ $('lBack').classList.toggle('hide',isReview);$('lAgain').classList.toggle('hide',isReview);$('lEnd').textContent=isReview?'ปิดรายการ':'จบคาบ';
  $('lHint').textContent='เขียนคำ แล้วตามด้วย "อ่านว่า" ให้ครบทุกข้อ';
  showPlay('vList')}
 function mark(k){const n=LB-LA;if(k<0||k>=n)return;hi=k;
@@ -323,6 +358,7 @@ function mark(k){const n=LB-LA;if(k<0||k>=n)return;hi=k;
 $('lRead').onclick=()=>mark(hi<0||hi>=LB-LA-1?0:hi+1);
 $('lCols').onclick=e=>{const li=e.target.closest('tr[data-k]');if(li)mark(+li.dataset.k)};
 $('lBack').onclick=()=>{phase='read';idx=LB-1;showPlay('vPlay');show()};
+$('lAgain').onclick=()=>{if(review)return;phase='read';rnd++;idx=start;showPlay('vPlay');show()};
 $('lEnd').onclick=()=>{if(review){showPlay('');home()}else endClass()};
 $('hLast').onclick=()=>{const l=DB.log[DB.log.length-1];if(l)openList(l.a-1,l.b,true)};
 
@@ -387,21 +423,52 @@ function renderKids(){const L=DB.stu||[];const td=today();
  $('tKids').innerHTML=L.length?L.map((s,i)=>{const done=DB.tested[td+'|'+s.no];return '<button class="kid'+(done?' done':'')+'" data-i="'+i+'">'+esc(s.no+'. '+nm(s))+'<small>'+(done?'สอบแล้ววันนี้ '+esc(done):'ยังไม่สอบวันนี้')+'</small></button>'}).join(''):'';
  if(L.length)$('tStuNote').textContent='แตะชื่อเพื่อเริ่มสอบ · '+L.length+' คน';else if(conn())$('tStuNote').textContent='ยังไม่มีรายชื่อในชีต — ใส่ในแท็บ "นักเรียน" แล้วกดดึงรายชื่อใหม่'}
 function lastRange(){const l=DB.log[DB.log.length-1];return l?[l.a,l.b]:[1,Math.max(1,Math.min(DB.pos,15))]}
+/* แผนการสอบ: กระจายคำในช่วงให้ทั่ว 40 คำ สลับกัน คู่ = สอบเขียน คี่ = สอบอ่าน (ช่วงที่มีไม่ถึง 40 คำ ใช้ทุกคำ แบ่งครึ่ง) */
+const EXN=20;
+function plan(a,b){const L=b-a+1,ids=[];if(L>=EXN*2){for(let k=0;k<EXN*2;k++)ids.push(a-1+Math.floor(k*L/(EXN*2)))}else for(let i=a-1;i<b;i++)ids.push(i);
+ const wr=[],rd=[];ids.forEach((x,k)=>(k%2?rd:wr).push(x));return{a,b,wr,rd}}
+const exPos=()=>+DB.exPos||0;
+function exWhere(){const p=exPos(),t=p?'สอบไปแล้วถึงคำที่ '+p+(p<=N?' ('+W[p-1][1]+')':''):'ยังไม่เคยสอบ';if($('hExWhere'))$('hExWhere').textContent=t;if($('tExWhere'))$('tExWhere').textContent=t+(p?' · ครั้งต่อไปเริ่มคำที่ '+(p>=N?1:p+1):'')}
+function exNextRange(){const p=exPos(),a=p>=N?1:p+1;let b=Math.min(N,DB.pos);if(b<a+EXN*2-1)b=Math.min(N,Math.max(b,a+EXN*2-1));return[a,b]}
 function setRange(a,b){$('tA').value=a;$('tB').value=b;rangeNote()}
-function rangeNote(){const a=+$('tA').value,b=+$('tB').value;$('tRangeNote').textContent=(a>=1&&b>=a&&b<=N)?(b-a+1)+' คำ: '+W[a-1][1]+' – '+W[b-1][1]:'ช่วงไม่ถูกต้อง'}
+const rangeOk=()=>{const a=+$('tA').value,b=+$('tB').value;return a>=1&&b>=a+1&&b<=N};
+function rangeNote(){const a=+$('tA').value,b=+$('tB').value;const ok=rangeOk();
+ $('tRangeNote').textContent=ok?(b-a+1)+' คำ: '+W[a-1][1]+' – '+W[b-1][1]:'ช่วงไม่ถูกต้อง (ต้องมีอย่างน้อย 2 คำ ไม่เกินคำที่ '+N+')';
+ if(ok){if(!DB.exam||DB.exam.a!==a||DB.exam.b!==b){DB.exam=plan(a,b);save()}}
+ const e=ok?DB.exam:null;
+ $('tSplitNote').textContent=e?'แบ่งได้: สอบเขียน '+e.wr.length+' คำ · สอบอ่าน '+e.rd.length+' คำ ไม่ซ้ำกัน'+(b-a+1<EXN*2?' (ช่วงนี้มี '+(b-a+1)+' คำ ไม่ถึง '+EXN*2+' จึงใช้ทุกคำ)':''):'';
+ $('tShow').classList.toggle('hide',!e);
+ const li=i=>'<li>'+(i+1)+'. '+esc(W[i][1])+'</li>';
+ $('tWrH').textContent='สอบเขียน '+(e?e.wr.length:0)+' คำ';$('tRdH').textContent='สอบอ่าน '+(e?e.rd.length:0)+' คำ';
+ $('tWrL').innerHTML=e?e.wr.map(li).join(''):'';$('tRdL').innerHTML=e?e.rd.map(li).join(''):'';
+ $('tWGo').disabled=!e;$('tWGo').textContent=e?'เริ่มสอบเขียน '+e.wr.length+' คำ':'ใส่ช่วงคำก่อน';
+ $('tRdNote').textContent=e?'แตะชื่อนักเรียนเพื่อสอบอ่าน '+e.rd.length+' คำ (คำชุดที่ไม่ซ้ำกับสอบเขียน มีรูปจะขึ้นรูปด้วย)':'ใส่ช่วงคำก่อน';
+ const lg=exLogOf(e);$('tWDone').textContent=lg&&lg.w?'ช่วงนี้สอบเขียนไปแล้ววันนี้':'';exWhere();renderExLog()}
 $('tA').oninput=rangeNote;$('tB').oninput=rangeNote;
+$('tExNext').onclick=()=>{const r=exNextRange();setRange(r[0],r[1])};
 $('tLastRange').onclick=()=>{const r=lastRange();setRange(r[0],r[1])};
-$('tAllRange').onclick=()=>setRange(1,Math.max(1,DB.pos));
+$('tAllRange').onclick=()=>setRange(1,Math.max(2,DB.pos));
+$('tShow').onclick=()=>{const h=$('tLists').classList.toggle('hide');$('tShow').textContent=h?'ดูรายการคำ (ครูดูคนเดียว)':'ซ่อนรายการคำ'};
 $('tReload').onclick=loadStudents;
-$('hTest').onclick=()=>{if(!$('tA').value){const r=lastRange();setRange(r[0],r[1])}renderKids();go('vTSet');if(conn())loadStudents()};
-$('tKids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;const a=+$('tA').value,z=+$('tB').value;if(!(a>=1&&z>=a&&z<=N)){rangeNote();return}startTest(DB.stu[+b.dataset.i],a,z)};
+const WMIN=3,WMAX=60;const wSecs=()=>Math.max(WMIN,Math.min(WMAX,+DB.set.wwait||12));
+function setWSec(v){DB.set.wwait=Math.max(WMIN,Math.min(WMAX,Math.round(+v)||12));save();$('tWs').value=DB.set.wwait;if($('wSec'))$('wSec').textContent=DB.set.wwait+' วิ'}
+$('tWm').onclick=()=>setWSec(wSecs()-1);$('tWp').onclick=()=>setWSec(wSecs()+1);$('tWs').onchange=()=>setWSec($('tWs').value);
+$('hTest').onclick=()=>{const r=exNextRange();if(DB.exam&&DB.exam.a>exPos()&&DB.exam.b<=N)setRange(DB.exam.a,DB.exam.b);else setRange(r[0],r[1]);
+ $('tLists').classList.add('hide');$('tShow').textContent='ดูรายการคำ (ครูดูคนเดียว)';$('tWs').value=wSecs();renderKids();go('vTSet');if(conn())loadStudents()};
+$('tKids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;if(!rangeOk()){rangeNote();return}rangeNote();startTest(DB.stu[+b.dataset.i],DB.exam.rd)};
+/* บันทึกว่าสอบถึงคำที่เท่าไร */
+function exLogOf(e){if(!e||!DB.exLog)return null;return DB.exLog.find(l=>l.d==today()&&l.a==e.a&&l.b==e.b)||null}
+function exMark(kind){const e=DB.exam;if(!e)return;if(!DB.exLog)DB.exLog=[];let l=exLogOf(e);if(!l){l={d:today(),a:e.a,b:e.b,w:false,r:0};DB.exLog.push(l)}
+ if(kind=='w')l.w=true;else l.r++;DB.exPos=e.b;save();exWhere()}
+function renderExLog(){const L=DB.exLog||[];$('tExLog').innerHTML=L.length?L.slice().reverse().slice(0,30).map(l=>'<tr><td>'+esc(l.d)+'</td><td class="n">'+l.a+'–'+l.b+'</td><td>'+(l.w?'สอบแล้ว':'-')+'</td><td>'+(l.r?l.r+' คน':'-')+'</td></tr>').join(''):'<tr><td colspan="4" class="note">ยังไม่มีบันทึก</td></tr>'}
 
 /* ===== หน้าสอบ ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const norm=s=>String(s).replace(/[\sฯๆ.,!?'"()\-]/g,'');
 let T=null,rec=null;
-function startTest(s,a,b){T={s,list:W.slice(a-1,b),i:0,res:[],busy:false};$('vTest').classList.remove('hide');$('xName').textContent=s.no+'. '+nm(s);showT()}
-function showT(){const w=T.list[T.i];T.heard='';T.decided=false;
+function startTest(s,ids){T={s,list:ids.map(i=>W[i]),i:0,res:[],busy:false};$('vTest').classList.remove('hide');$('xName').textContent=s.no+'. '+nm(s);showT()}
+function showT(){const w=T.list[T.i];T.heard='';T.decided=false;const img=IMG[w[0]];
+ $('xPic').innerHTML=img?'<img alt=>':'';if(img){$('xPic').firstChild.src=img;$('xPic').firstChild.alt=w[1]}
  $('xWord').textContent=w[1];$('xWord').style.fontSize=w[1].length>14?'clamp(40px,6vw,96px)':'';
  $('xHeard').textContent=SR?'กดปุ่มไมค์ (หรือ Space) แล้วให้นักเรียนอ่านคำนี้':'เครื่องนี้ใช้ไมค์ตรวจไม่ได้ — ครูฟังแล้วกด 1 หรือ 2';
  $('xVerd').textContent='';$('xVerd').className='tverd';$('xCard').className='tcard';
@@ -444,6 +511,7 @@ function endTest(stopped){if(rec){try{rec.abort()}catch(e){}}const s=T.s,R=T.res
  const d=new Date(),ts=today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  const rows=R.map(r=>[ts,s.no,s.name||s.nick,W.indexOf(r.w)+1,r.w[1],r.ok?'ผ่าน':'ไม่ผ่าน',r.how,r.heard||'']);
  if(rows.length){enqueue('read',rows);DB.tested[today()+'|'+s.no]=ok+'/'+R.length;save()}
+ if(!stopped&&R.length)exMark('r');
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
  $('vTest').classList.add('hide');$('vTEnd').classList.remove('hide');
  $('yTitle').textContent=s.no+'. '+nm(s)+(stopped?' (หยุดกลางคัน)':'');$('yBig').textContent=ok+' / '+R.length;
@@ -451,8 +519,72 @@ function endTest(stopped){if(rec){try{rec.abort()}catch(e){}}const s=T.s,R=T.res
  $('yList').innerHTML=R.filter(r=>!r.ok).map(r=>'<li style="color:#d64545">'+esc(r.w[1])+'</li>').join('');
  $('ySync').textContent=conn()?'กำลังส่งผลเข้าชีต...':'ยังไม่ได้เชื่อม Google Sheet — ผลเก็บไว้ในเครื่อง จะส่งเมื่อเชื่อมแล้ว';
  flush().then(ok=>{$('ySync').textContent=!conn()?$('ySync').textContent:ok?'บันทึกลงชีตแล้ว ✓':'ส่งไม่ได้ตอนนี้ (เน็ต?) — เก็บไว้ในเครื่อง ระบบจะส่งให้อีกครั้งอัตโนมัติ'})}
-$('yNext').onclick=()=>{$('vTEnd').classList.add('hide');renderKids();go('vTSet')};
+$('yNext').onclick=()=>{$('vTEnd').classList.add('hide');renderKids();rangeNote();go('vTSet')};
 $('yHome').onclick=()=>{$('vTEnd').classList.add('hide');home()};
+
+
+/* ===== สอบเขียน: ระบบอ่าน "คำที่หนึ่ง ..." เว้น 2 วิ อ่านซ้ำ แล้วรอให้เขียน ===== */
+const TN=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+function thNum(n){if(n<10)return TN[n];const t=Math.floor(n/10),u=n%10;return (t==1?'':t==2?'ยี่':TN[t])+'สิบ'+(u==1?'เอ็ด':TN[u])}
+const WGAP=2000;
+let WX=null;
+function wVoice(){return voices.find(v=>v.name==DB.set.voice)||voices[0]}
+function sp(text,tok){return new Promise(res=>{if(!WX||tok!==WX.tok)return res();
+ if(!('speechSynthesis' in window))return setTimeout(res,1200);
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(to);res()};
+ const u=new SpeechSynthesisUtterance(text),v=wVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='th-TH';u.rate=+DB.set.rate||0.85;
+ u.onend=fin;u.onerror=fin;const to=setTimeout(fin,Math.max(5000,text.length*500));speechSynthesis.speak(u)})}
+const wsleep=ms=>new Promise(r=>setTimeout(r,ms));
+function wStopAll(){if(!WX)return;WX.tok++;clearInterval(WX.tick);if('speechSynthesis' in window)speechSynthesis.cancel()}
+function startWrite(){if(!rangeOk())return;rangeNote();const e=DB.exam;if(!e.wr.length)return;stopSay();
+ WX={list:e.wr.map(i=>W[i]),i:0,tok:0,stage:'ready',remain:0,paused:false,tick:null,arm:0};
+ $('vWrite').classList.remove('hide');$('mainArea').classList.add('hide');$('topbar').classList.add('hide');
+ $('wSec').textContent=wSecs()+' วิ';wRender()}
+function wRender(){if(!WX)return;const n=WX.list.length,k=WX.i+1;
+ $('wCnt').textContent='คำที่ '+k+' / '+n;$('wNo').textContent='คำที่ '+k;
+ $('wProg').style.width=((WX.i+(WX.stage=='wait'||WX.stage=='done'?1:0))/n*100)+'%';$('wPos').textContent='อีก '+(n-k)+' คำ';
+ const st=WX.stage;
+ $('wSt').textContent=st=='ready'?'สอบเขียน '+n+' คำ · เตรียมดินสอให้พร้อม':WX.paused?'หยุดชั่วคราว · กด Space เพื่อทำต่อ':st=='speak'?'ฟังให้ดี...':st=='wait'?'เขียนคำที่ '+k+' · เหลือ '+WX.remain+' วินาที':'';
+ $('wGo').textContent=st=='ready'?'▶ เริ่มสอบ':WX.paused?'▶ ทำต่อ':'❚❚ หยุดชั่วคราว';
+ $('wRep').classList.toggle('hide',st=='ready');$('wNext').classList.toggle('hide',st=='ready');
+ $('wNo').style.visibility=st=='ready'?'hidden':'visible';
+ const bi=$('wBar');if(st=='wait'){bi.style.width=(WX.remain/wSecs()*100)+'%'}else{bi.style.transition='none';bi.style.width=st=='speak'?'100%':'0';void bi.offsetWidth;bi.style.transition=''}
+ $('wStop').textContent=WX.arm?'กดอีกครั้งเพื่อหยุด':'หยุดสอบ'}
+async function wRun(){if(!WX)return;wStopAll();const tok=WX.tok;WX.paused=false;WX.stage='speak';wRender();
+ const w=WX.list[WX.i],lab='คำที่'+thNum(WX.i+1);
+ await sp(lab,tok);await sp(spoken(w),tok);if(tok!==WX.tok)return;
+ await wsleep(WGAP);if(tok!==WX.tok)return;
+ await sp(lab,tok);await sp(spoken(w),tok);if(tok!==WX.tok)return;
+ wCount(wSecs(),tok)}
+function wCount(sec,tok){WX.stage='wait';WX.remain=sec;wRender();clearInterval(WX.tick);
+ WX.tick=setInterval(()=>{if(!WX||tok!==WX.tok){return}WX.remain--;if(WX.remain<=0){clearInterval(WX.tick);wAdvance()}else wRender()},1000)}
+function wAdvance(){if(!WX)return;if(WX.i<WX.list.length-1){WX.i++;wRun()}else wFinish(false)}
+function wToggle(){if(!WX)return;WX.arm=0;
+ if(WX.stage=='ready'){wRun();return}
+ if(WX.paused){if(WX.stage=='wait'&&WX.remain>0){WX.paused=false;const t=++WX.tok;wCount(WX.remain,t)}else wRun();return}
+ wStopAll();WX.paused=true;wRender()}
+function wFinish(stopped){if(!WX)return;wStopAll();const n=WX.list.length,done=stopped?WX.i:n;WX.stage='done';
+ if(!stopped)exMark('w');
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ $('vWrite').classList.add('hide');$('vWEnd').classList.remove('hide');
+ $('zTitle').textContent=stopped?'หยุดสอบเขียนกลางคัน':'สอบเขียนจบแล้ว';
+ $('zBig').textContent=stopped?'อ่านไป '+done+' จาก '+n+' คำ':n+' คำ';
+ $('zTxt').textContent=stopped?'ยังไม่บันทึกตำแหน่งการสอบ · กลับไปเริ่มสอบเขียนใหม่ได้':'ครูคุมสอบเก็บกระดาษคำตอบได้เลย · บันทึกแล้วว่าสอบถึงคำที่ '+DB.exam.b;
+ WX=null}
+$('tWGo').onclick=startWrite;
+$('wGo').onclick=wToggle;
+$('wRep').onclick=()=>{if(WX&&WX.stage!='ready'){WX.arm=0;wRun()}};
+$('wNext').onclick=()=>{if(WX&&WX.stage!='ready'){WX.arm=0;wStopAll();wAdvance()}};
+$('wM').onclick=()=>setWSec(wSecs()-1);$('wP').onclick=()=>setWSec(wSecs()+1);
+$('wFull').onclick=full;
+$('wStop').onclick=()=>{if(!WX)return;if(!WX.arm){WX.arm=1;wRender();setTimeout(()=>{if(WX&&WX.arm){WX.arm=0;wRender()}},4000);return}wFinish(true)};
+$('zRead').onclick=()=>{$('vWEnd').classList.add('hide');$('mainArea').classList.remove('hide');$('topbar').classList.remove('hide');rangeNote();renderKids();go('vTSet')};
+$('zHome').onclick=()=>{$('vWEnd').classList.add('hide');$('mainArea').classList.remove('hide');$('topbar').classList.remove('hide');home()};
+document.addEventListener('keydown',e=>{if(!WX||$('vWrite').classList.contains('hide')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.key==' '||e.key=='Spacebar'){e.preventDefault();if(!e.repeat)wToggle()}
+ else if(e.key=='r'||e.key=='R'||e.key=='ร'){$('wRep').click()}
+ else if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();$('wNext').click()}
+ else if(e.key=='f'||e.key=='F'||e.key=='ด'){full()}});
 
 /* ตั้งค่าการเชื่อมต่อ */
 $('sGrade').onchange=()=>{if(DB.set.grade!==$('sGrade').value){DB.set.grade=$('sGrade').value;DB.stu=[];DB.tested={};save();$('sConn').textContent='เปลี่ยนเป็นชั้น '+G()+' แล้ว — กดทดสอบการเชื่อมต่อเพื่อดึงรายชื่อ'}};
@@ -462,12 +594,13 @@ $('sTest').onclick=async()=>{DB.set.grade=$('sGrade').value;DB.set.url=$('sUrl')
 $('sFlush').onclick=async()=>{const ok=await flush();$('sConn').textContent=ok?'ส่งครบแล้ว':'ยังส่งไม่ได้'};
 
 /* ตั้งค่า */
-$('tSet').onclick=()=>{loadVoices();$('sRate').value=String(DB.set.rate);$('sAuto').value=String(DB.set.auto);$('sBatch').value=String(DB.set.batch);$('sPos').value=DB.pos;$('sUrl').value=DB.set.url||'';$('sGrade').value=G();$('sKey').value=DB.set.key||'';updQ();go('vSet')};
+$('tSet').onclick=()=>{loadVoices();$('sRate').value=String(DB.set.rate);$('sAuto').value=String(DB.set.auto);$('sBatch').value=String(DB.set.batch);$('sPos').value=DB.pos;$('sExPos').value=exPos();$('sUrl').value=DB.set.url||'';$('sGrade').value=G();$('sKey').value=DB.set.key||'';updQ();go('vSet')};
 $('sSave').onclick=()=>{DB.set.voice=$('sVoice').value;DB.set.rate=+$('sRate').value;DB.set.auto=+$('sAuto').value;DB.set.batch=+$('sBatch').value;save();$('sMsg').textContent='บันทึกแล้ว'};
 $('sTry').onclick=()=>{DB.set.voice=$('sVoice').value;DB.set.rate=+$('sRate').value;say('กฎหมาย',1)};
 let arm=0;$('sPosGo').onclick=()=>{const v=Math.max(0,Math.min(N,parseInt($('sPos').value)||0));
  if(!arm){arm=1;$('sPosMsg').textContent='กดอีกครั้งเพื่อยืนยัน: คาบหน้าจะเริ่มคำที่ '+(v+1)+(v<N?' ('+W[v][1]+')':'');return}
  arm=0;DB.pos=v;save();$('sPosMsg').textContent='ตั้งแล้ว'};
+$('sExGo').onclick=()=>{const v=Math.max(0,Math.min(N,parseInt($('sExPos').value)||0));DB.exPos=v;save();exWhere();$('sExMsg').textContent='ตั้งแล้ว · ครั้งต่อไปเริ่มสอบคำที่ '+(v>=N?1:v+1)};
 $('sFind').oninput=()=>{const q=$('sFind').value.trim();if(!q){$('sRes').textContent='';return}
  const r=W.map((w,i)=>[i,w]).filter(x=>x[1][1].includes(q)).slice(0,5);$('sRes').textContent=r.map(x=>'ข้อ '+(x[0]+1)+' '+x[1][1]+' (อ่านว่า '+x[1][2]+')').join(' · ')||'ไม่พบ'};
 
