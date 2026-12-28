@@ -75,6 +75,9 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="where" id="hExWhere"></div>
 <div class="where" id="hQueue" style="font-weight:500;font-size:16px;color:var(--mut)"></div>
 <button class="go" id="hTest" style="background:var(--chalk);color:#3b2c00;border-color:var(--chalk)">เริ่มสอบ</button></div>
+<div class="mcard" style="border-color:var(--board2)"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>พิมพ์ใบสอบ</h2>
+<p>พิมพ์คำศัพท์ลงกระดาษ A4 <span style="white-space:nowrap">สอบอ่าน 20 คำ</span> <span style="white-space:nowrap">และสอบเขียน 20 คำ</span> <span style="white-space:nowrap">ไม่ต้องใช้ไมค์</span></p>
+<button class="go" id="hPrn">เลือกคำแล้วพิมพ์</button></div>
 </div>
 </div>
 <div class="hist"><h3>บันทึกการสอน</h3><div style="overflow-x:auto"><table><thead><tr><th>วันที่</th><th>คำที่</th><th>จำนวน</th><th>คำแรก – คำสุดท้าย</th></tr></thead><tbody id="hLog"></tbody></table></div></div>
@@ -115,6 +118,29 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="row"><button id="tReload">ดึงรายชื่อจากชีตใหม่</button></div></div>
 <div class="setp"><h3>บันทึกการสอบ</h3><div style="overflow-x:auto"><table><thead><tr><th>วันที่</th><th>ช่วงคำ</th><th>สอบเขียน</th><th>สอบอ่าน</th></tr></thead><tbody id="tExLog"></tbody></table></div></div>
 </section>
+<style>
+.pwl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.pwl ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.pwl li{display:flex;align-items:center;gap:8px}.pwl li span{width:28px;text-align:right;color:var(--mut)}
+.pwl b{flex:1;font:700 19px/36px Sarabun;min-height:44px;padding:2px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:text}.pwl b:focus{outline:3px solid var(--chalk)}
+#prn{display:none}
+@media print{@page{size:A4 portrait;margin:14mm 15mm}
+ html,body{height:auto;background:#fff!important}body>*:not(#prn){display:none!important}#prn{display:block;color:#000}
+ .pg{break-after:page;font:14pt/1.5 Sarabun;padding:3mm 1mm 0 0}.pg:last-child{break-after:auto}
+ .pg h1{font:700 20pt/1.5 Sarabun;text-align:center}.pg .sub{text-align:center}
+ .pg .nm{display:flex;gap:4mm;margin:4mm 0 5mm}.pg .nm i{flex:1;border-bottom:1px dotted #000}
+ .pg .gd{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;border:1px solid #000}
+ .pg .c{height:19mm;display:flex;align-items:center;gap:3mm;padding:0 3mm;border-bottom:1px solid #999}.pg .c.l{border-bottom:0}.pg .c.r{border-left:1px solid #000}
+ .pg .c b{font-weight:700;flex:1;white-space:nowrap;line-height:1.5}.pg .c .k{width:8mm;text-align:right}.pg .c .bx{width:7mm;height:7mm;border:1px solid #000;flex:none}
+ .pg .sc{text-align:right;margin-top:4mm}.pg .cr{text-align:center;color:#aaa;font-size:9pt;margin-top:4mm}}
+</style>
+<section id="vPrn" class="hide">
+<h2 style="font-size:28px;margin-bottom:6px">พิมพ์ใบสอบ</h2>
+<div class="setp"><h3>ช่วงคำที่สอบ</h3>
+<div class="row"><label for="pA">ตั้งแต่คำที่</label><input id="pA" type="number" min="1" style="width:110px"><label for="pB" style="min-width:auto">ถึงคำที่</label><input id="pB" type="number" min="1" style="width:110px"><span class="note" id="pNote"></span></div>
+<div class="row"><button class="go" id="pgR" style="min-height:56px;font-size:20px">พิมพ์สอบอ่าน</button><button class="go" id="pgW" style="min-height:56px;font-size:20px">พิมพ์สอบเขียน</button><button id="pgA" style="min-height:56px">พิมพ์ทั้งสองใบ</button></div>
+<p class="note">ช่วง 40 คำขึ้นไปจะได้อย่างละ 20 คำ ไม่ซ้ำกัน และเป็นคำชุดเดียวกับเมนู "สอบอ่าน-เขียน" เมื่อใช้ช่วงเดียวกัน · แตะที่คำเพื่อพิมพ์แก้ได้ (มีผลเฉพาะบนกระดาษ)</p></div>
+<div class="pwl"><div class="setp"><h3 id="plRH"></h3><ol id="plR"></ol></div><div class="setp"><h3 id="plWH"></h3><ol id="plW"></ol></div></div>
+</section>
 <section id="vSet" class="hide">
 <h2 style="font-size:28px;margin-bottom:14px">ตั้งค่าครู</h2>
 <div class="setp"><h3>เสียงอ่าน</h3>
@@ -138,6 +164,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 <div class="setp"><h3>ค้นหาคำ</h3><div class="row"><input id="sFind" placeholder="พิมพ์คำ เช่น กฎหมาย"><span id="sRes" class="note"></span></div></div>
 </section>
 </main>
+<div id="prn"></div>
 
 <style>
 #vPlay{position:fixed;inset:0;background:var(--board);display:grid;grid-template-rows:auto 1fr auto;padding:clamp(10px,2vh,22px) clamp(12px,2.5vw,34px);gap:clamp(8px,1.6vh,16px);z-index:5}
@@ -316,7 +343,7 @@ function say(t,times){if(!('speechSynthesis' in window))return;stopSay();const t
  one()}
 
 /* หน้าแรก */
-const views=['vHome','vSet','vTSet'];
+const views=['vHome','vSet','vTSet','vPrn'];
 function go(v){views.forEach(x=>$(x).classList.toggle('hide',x!=v));$('tHome').classList.toggle('hide',v=='vHome')}
 function home(){const p=DB.pos;
  $('hWhere').textContent=p>=N?'ฝึกครบทั้ง '+N+' คำแล้ว':'ฝึกไปแล้ว '+p+' จาก '+N+' คำ';
@@ -490,6 +517,23 @@ $('tWm').onclick=()=>setWSec(wSecs()-1);$('tWp').onclick=()=>setWSec(wSecs()+1);
 $('hTest').onclick=()=>{const r=exNextRange();if(DB.exam&&DB.exam.a>exPos()&&DB.exam.b<=N)setRange(DB.exam.a,DB.exam.b);else setRange(r[0],r[1]);
  $('tLists').classList.add('hide');$('tShow').textContent='ดูรายการคำ (ครูดูคนเดียว)';$('tWs').value=wSecs();renderKids();go('vTSet');if(conn())loadStudents()};
 $('tKids').onclick=e=>{const b=e.target.closest('.kid');if(!b)return;if(!rangeOk()){rangeNote();return}rangeNote();startTest(DB.stu[+b.dataset.i],DB.exam.rd)};
+/* พิมพ์ใบสอบลงกระดาษ A4 (ไม่แตะตำแหน่งสอบและผลสอบ) */
+function prnUpd(){const a=+$('pA').value,b=+$('pB').value,ok=Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=a+1&&b<=N,e=ok?plan(a,b):{rd:[],wr:[]};
+ $('pNote').textContent=ok?(b-a+1)+' คำ: '+W[a-1][1]+' – '+W[b-1][1]:'ช่วงไม่ถูกต้อง (อย่างน้อย 2 คำ ไม่เกินคำที่ '+N+')';
+ [['R',e.rd,'สอบอ่าน'],['W',e.wr,'สอบเขียน']].forEach(([k,L,t])=>{$('pl'+k+'H').textContent=t+' '+L.length+' คำ';$('pl'+k).innerHTML=L.map((x,i)=>'<li><span>'+(i+1)+'.</span><b contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="'+t+' คำที่ '+(i+1)+'">'+esc(W[x][1])+'</b></li>').join('');$('pg'+k).textContent='พิมพ์'+t+' '+L.length+' คำ';$('pg'+k).disabled=!ok});$('pgA').disabled=!ok}
+const prnWords=k=>[...document.querySelectorAll('#pl'+k+' b')].map(i=>i.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+function prnPage(k){const L=prnWords(k);if(!L.length)return '';const rd=k=='R',h=Math.ceil(L.length/2),c=document.createElement('canvas').getContext('2d');c.font='700 100px Sarabun';
+ const max=rd?56:66,cell=(w,i)=>{const mm=c.measureText(w).width/100*25.4/72,fs=Math.max(12,Math.min(28,Math.floor(max/mm)));
+  return '<div class="c'+(i==h-1||i==L.length-1?' l':'')+(i>=h?' r':'')+'"><span class="k">'+(i+1)+'.</span><b style="font-size:'+fs+'pt">'+esc(w)+'</b>'+(rd?'<span class="bx"></span>':'')+'</div>'};
+ return '<div class="pg"><h1>'+(rd?'แบบทดสอบอ่านคำศัพท์':'คำศัพท์สำหรับสอบเขียน')+' ชั้น '+GR+'</h1><div class="sub">โรงเรียนบ้านปางไฮ · จำนวน '+L.length+' คำ'+(rd?'':' · สำหรับครูอ่านให้นักเรียนเขียน')+'</div>'
+  +(rd?'<div class="nm">ชื่อ<i></i>เลขที่<i style="flex:.25"></i>วันที่<i style="flex:.5"></i></div>':'<div class="nm">วันที่สอบ<i style="flex:.4"></i></div>')
+  +'<div class="gd" style="grid-template-rows:repeat('+h+',auto)">'+L.map(cell).join('')+'</div>'+(rd?'<div class="sc">คะแนน ............ / '+L.length+'</div>':'')+'<div class="cr">Created by Teacher Worawut Laowang</div></div>'}
+async function prnGo(ks){stopSay();try{await Promise.all([document.fonts.load('700 20px Sarabun','กA'),document.fonts.load('400 20px Sarabun','กA')])}catch(e){}
+ const h=ks.map(prnPage).join('');if(!h)return;$('prn').innerHTML=h;window.print()}
+$('vPrn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter'&&e.target.isContentEditable){e.preventDefault();e.target.blur()}});
+$('pA').oninput=prnUpd;$('pB').oninput=prnUpd;
+$('pgR').onclick=()=>prnGo(['R']);$('pgW').onclick=()=>prnGo(['W']);$('pgA').onclick=()=>prnGo(['R','W']);
+$('hPrn').onclick=()=>{const r=DB.exam&&DB.exam.a>exPos()&&DB.exam.b<=N?[DB.exam.a,DB.exam.b]:exNextRange();$('pA').value=r[0];$('pB').value=r[1];prnUpd();go('vPrn')};
 /* บันทึกว่าสอบถึงคำที่เท่าไร */
 function exLogOf(e){if(!e||!DB.exLog)return null;return DB.exLog.find(l=>l.d==today()&&l.a==e.a&&l.b==e.b)||null}
 function exMark(kind){const e=DB.exam;if(!e)return;if(!DB.exLog)DB.exLog=[];let l=exLogOf(e);if(!l){l={d:today(),a:e.a,b:e.b,w:false,r:0};DB.exLog.push(l)}
